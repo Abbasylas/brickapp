@@ -24,10 +24,10 @@ export class SessionService {
     return this.keys;
   }
 
-  async signAccess(memberId: string, kind: 'member' | 'staff' = 'member') {
+  async signAccess(memberId: string, kind: 'member' | 'staff' = 'member', ttlS = ACCESS_TTL_S) {
     const { priv } = await this.getKeys();
     const now = Math.floor(this.clock.now().getTime() / 1000);
-    return new SignJWT({ typ: kind }).setProtectedHeader({ alg: 'ES256' }).setSubject(memberId).setIssuedAt(now).setExpirationTime(now + ACCESS_TTL_S).sign(priv);
+    return new SignJWT({ typ: kind }).setProtectedHeader({ alg: 'ES256' }).setSubject(memberId).setIssuedAt(now).setExpirationTime(now + ttlS).sign(priv);
   }
 
   async verifyAccess(token: string, kind: 'member' | 'staff' = 'member'): Promise<string> {

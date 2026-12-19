@@ -18,6 +18,8 @@ import { CONFIG as CFG, type Config } from './config.js';
 import { PUSH, LogPushAdapter, ExpoPushAdapter } from './adapters/push.js';
 import { InventoryService } from './catalog/inventory.service.js';
 import { ReservationsService } from './reservations/reservations.service.js';
+import { StaffService } from './staff/staff.service.js';
+import { StaffController, StaffGuard } from './staff/staff.controller.js';
 import { ReservationsController } from './reservations/reservations.controller.js';
 
 export const coreProviders = [
@@ -31,7 +33,7 @@ export const coreProviders = [
 ];
 
 @Module({
-  controllers: [CatalogController, HealthController, AuthController, MeController, ReservationsController],
-  providers: [...coreProviders, CatalogService, SessionService, AuthService, MemberGuard, MeService, InventoryService, ReservationsService],
+  controllers: [CatalogController, HealthController, AuthController, MeController, ReservationsController, StaffController],
+  providers: [...coreProviders, CatalogService, SessionService, AuthService, MemberGuard, MeService, InventoryService, ReservationsService, StaffService, StaffGuard],
 })
 export class AppModule {}
