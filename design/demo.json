@@ -1,0 +1,11 @@
+{
+  "demoOnly": true,
+  "currency":"USD",
+  "stores":["ABC Dbayeh","ABC Achrafieh","ABC Verdun"],
+  "sets":[
+    {"set":"42227","name":"Jeep Wrangler Rubicon","theme":"Technic","pieces":723,"age":10,"minor":7900,"fixtureBarcode":"2000000422275","available":[4,1,0]},
+    {"set":"71847","name":"The Guardian Dragon","theme":"NINJAGO","minor":16900,"available":[2,0,1]},
+    {"set":"31215","name":"Vincent van Gogh – Sunflowers","theme":"Art","minor":22900,"available":[3,1,1]},
+    {"set":"76419","name":"Hogwarts Castle and Grounds","theme":"Harry Potter","minor":19900,"available":[1,1,0]}
+  ]
+}
