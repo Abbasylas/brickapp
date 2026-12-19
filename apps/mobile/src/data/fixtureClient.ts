@@ -20,7 +20,7 @@ function result(d: DemoSet, store: string, gtin14: string | null, scenario: stri
   const idx = Math.max(0, DEMO_STORES.findIndex((s) => s.slug === store));
   const stores = DEMO_STORES.map((s, i) => ({ store: s.slug, name: s.name, branch: view(d, i, scenario) }));
   const branch = view(d, idx, scenario);
-  return { gtin14, set: d.set, name: d.name, theme: d.theme, imageKey: d.art, status: branch.carried ? 'carried' : 'not_carried', branch, stores };
+  return { gtin14, set: d.set, name: d.name, theme: d.theme, imageKey: d.art, pieces: d.pieces, minAge: d.age, status: branch.carried ? 'carried' : 'not_carried', branch, stores };
 }
 function gate(signal?: AbortSignal) {
   const sc = useScenario.getState().scenario;
@@ -65,4 +65,3 @@ export const fixtureClient: DataClient = {
     return result(d, store, null, sc);
   },
 };
-export const fixtureExtras = (set: string) => { const d = DEMO_SETS.find((x) => x.set === set); return d ? { pieces: d.pieces, minAge: d.age } : { pieces: null, minAge: null }; };

@@ -14,7 +14,7 @@ import { useWishlist } from '../../src/state/wishlist';
 import { Pressable } from 'react-native';
 import { memberCall, memberApiAvailable } from '../../src/member/api';
 import { useSession } from '../../src/auth/session';
-import { fixtureExtras } from '../../src/data/fixtureClient';
+import type { SetDetail } from '../../src/data/types';
 
 export default function SetDetails() {
   const r = useRouter(); const { number } = useLocalSearchParams<{ number: string }>(); const store = useBranch((s) => s.store);
@@ -27,7 +27,7 @@ export default function SetDetails() {
   };
   if (state.status === 'loading') return <Screen><View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator size="large" color={colors.red} /></View></Screen>;
   if (state.status === 'error') return <NoMatch reason={reasonFromCode(state.code)} onRetry={retry} storeName={STORE_NAMES[store ?? '']} />;
-  const d = state.data, o = d.branch.offer, ex = fixtureExtras(d.set);
+  const d = state.data, o = d.branch.offer, ex = { pieces: (d as Partial<SetDetail>).pieces ?? null, minAge: (d as Partial<SetDetail>).minAge ?? null };
   const canAdd = d.branch.carried && d.branch.stock.status !== 'sold_out' && o?.priceMinor != null;
   return <Screen><Header title={tr('Set details')} onBack={() => r.back()} right={<Pressable accessibilityRole="button" accessibilityLabel={wish.has(d.set) ? 'Remove from wishlist' : 'Save to wishlist'} onPress={() => wish.toggle(d.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T style={{ fontSize: 24, color: colors.red }}>{wish.has(d.set) ? '♥' : '♡'}</T></Pressable>} />
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>

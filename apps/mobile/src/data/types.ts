@@ -8,7 +8,7 @@ export type BranchView = {
 export type Store = { slug: string; name: string };
 export type StoreBranch = { store: string; name: string; branch: BranchView };
 export type LookupResult = {
-  gtin14: string | null; set: string; name: string; theme: string; imageKey: string | null;
+  gtin14: string | null; set: string; name: string; theme: string; imageKey: string | null; pieces?: number | null; minAge?: number | null;
   status: 'carried' | 'not_carried'; branch: BranchView; stores: StoreBranch[];
 };
 export type SetDetail = LookupResult & { pieces: number | null; minAge: number | null };

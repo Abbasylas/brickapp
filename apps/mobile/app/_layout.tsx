@@ -7,7 +7,6 @@ import { View } from 'react-native';
 import { useSession } from '../src/auth/session';
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { applyDirection } from '../src/i18n';
-import { ScenarioSwitcher } from '../src/ui/ScenarioSwitcher';
 
 applyDirection(); // before the first render: RN reads RTL only at startup
 export default function Root() {
@@ -21,6 +20,6 @@ export default function Root() {
       <Stack.Screen name="verify" options={{ presentation: 'modal' }} />
       <Stack.Screen name="scan/index" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
     </Stack>
-    {__DEV__ ? <ScenarioSwitcher /> : null}
+    {__DEV__ ? React.createElement(require('../src/ui/ScenarioSwitcher').ScenarioSwitcher) : null}
   </View>;
 }
