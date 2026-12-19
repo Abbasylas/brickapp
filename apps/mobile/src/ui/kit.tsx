@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr, useLang, isRTL } from '../i18n';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextProps, type ViewStyle, type StyleProp } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +8,10 @@ import { formatMoney } from '@brick/contracts';
 import { ART } from './art';
 import type { StockStatus } from '../data';
 
-export const T = ({ style, bold, ...p }: TextProps & { bold?: boolean }) => <Text {...p} style={[{ fontFamily: bold ? fonts.bold : fonts.body, color: colors.ink, fontSize: 15 }, style]} />;
+export const T = ({ style, bold, ...p }: TextProps & { bold?: boolean }) => {
+  const ar = useLang((s) => s.lang === 'ar'); // Arabic uses IBM Plex Sans Arabic (no italic display face)
+  return <Text {...p} style={[{ fontFamily: ar ? (bold ? fonts.arBold : fonts.arBody) : bold ? fonts.bold : fonts.body, color: colors.ink, fontSize: 15 }, style]} />;
+};
 export const H1 = (p: TextProps) => <T bold {...p} style={[t.h1, p.style]} accessibilityRole="header" />;
 export const H2 = (p: TextProps) => <T bold {...p} style={[t.h2, p.style]} accessibilityRole="header" />;
 export const Label = (p: TextProps) => <T bold {...p} style={[t.label, { color: colors.red, textTransform: 'uppercase' }, p.style]} />;
@@ -31,7 +35,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, loading, ic
 
 export function Money({ priceMinor, currency, style }: { priceMinor: number | null; currency: string; style?: TextProps['style'] }) {
   // Unknown price is never shown as 0.
-  return <T bold style={[{ fontSize: 40, letterSpacing: -1.5 }, style]}>{priceMinor === null ? 'Price unavailable' : formatMoney({ priceMinor, currency })}</T>;
+  return <T bold style={[{ fontSize: 40, letterSpacing: -1.5, writingDirection: 'ltr' }, style]}>{priceMinor === null ? tr('Price unavailable') : formatMoney({ priceMinor, currency })}</T>;
 }
 
 const STOCK: Record<StockStatus, { label: string; color: string }> = {
@@ -40,7 +44,7 @@ const STOCK: Record<StockStatus, { label: string; color: string }> = {
 /** Dot + text: never colour alone. */
 export function StockBadge({ status }: { status: StockStatus }) {
   const s = STOCK[status];
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessible accessibilityLabel={s.label}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: s.color }} /><T bold style={{ color: s.color }}>{s.label}</T></View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessible accessibilityLabel={tr(s.label)}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: s.color }} /><T bold style={{ color: s.color }}>{tr(s.label)}</T></View>;
 }
 
 export function Art({ k, size, style }: { k: string | null; size: number; style?: StyleProp<ViewStyle> }) {
@@ -56,7 +60,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 
 export function Header({ title, onBack, right }: { title?: string; onBack?: () => void; right?: React.ReactNode }) {
   return <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: space.gutter }}>
-    <View style={{ width: 48 }}>{onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ fontSize: 28 }}>‹</T></Pressable> : null}</View>
+    <View style={{ width: 48 }}>{onBack ? <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ fontSize: 28 }}>{isRTL() ? '›' : '‹'}</T></Pressable> : null}</View>
     <T bold style={{ flex: 1, textAlign: 'center', fontSize: 17 }} accessibilityRole="header">{title}</T>
     <View style={{ width: 48, alignItems: 'flex-end' }}>{right}</View>
   </View>;
@@ -64,8 +68,8 @@ export function Header({ title, onBack, right }: { title?: string; onBack?: () =
 
 export function BranchCard({ name, onChange }: { name: string; onChange: () => void }) {
   return <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-    <View style={{ flex: 1 }}><T bold style={{ fontSize: 20 }}>{name}</T><Muted>Selected store</Muted></View>
-    <Pressable accessibilityRole="button" accessibilityLabel="Change store" onPress={onChange} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: colors.red, fontSize: 17 }}>Change</T></Pressable>
+    <View style={{ flex: 1 }}><T bold style={{ fontSize: 20 }}>{name}</T><Muted>{tr('Selected store')}</Muted></View>
+    <Pressable accessibilityRole="button" accessibilityLabel="Change store" onPress={onChange} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: colors.red, fontSize: 17 }}>{tr('Change')}</T></Pressable>
   </Card>;
 }
 
@@ -74,3 +78,11 @@ export function Banner({ text, tone = 'info' }: { text: string; tone?: 'info' | 
 }
 
 export const styles = StyleSheet.create({ pad: { paddingHorizontal: space.gutter } });
+
+/** Hunt progress: dots plus a spoken summary. Never colour alone. */
+export function ProgressDots({ total, done }: { total: number; done: number }) {
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={`${done} of ${total} clues found`} accessibilityValue={{ min: 0, max: total, now: done }} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+    {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: i < done ? colors.green : colors.well, borderWidth: 2, borderColor: i < done ? colors.green : colors.hairline }} />)}
+    <Text style={{ fontFamily: fonts.bold, color: colors.ink }}>{done}/{total}</Text>
+  </View>;
+}

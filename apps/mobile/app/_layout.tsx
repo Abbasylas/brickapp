@@ -5,10 +5,13 @@ import { useFonts, DMSans_400Regular, DMSans_700Bold } from '@expo-google-fonts/
 import { BarlowCondensed_700Bold_Italic } from '@expo-google-fonts/barlow-condensed';
 import { View } from 'react-native';
 import { useSession } from '../src/auth/session';
+import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { applyDirection } from '../src/i18n';
 import { ScenarioSwitcher } from '../src/ui/ScenarioSwitcher';
 
+applyDirection(); // before the first render: RN reads RTL only at startup
 export default function Root() {
-  const [loaded] = useFonts({ DMSans_400Regular, DMSans_700Bold, BarlowCondensed_700Bold_Italic });
+  const [loaded] = useFonts({ DMSans_400Regular, DMSans_700Bold, BarlowCondensed_700Bold_Italic, IBMPlexSansArabic_400Regular, IBMPlexSansArabic_700Bold });
   React.useEffect(() => { useSession.getState().boot(); }, []);
   if (!loaded) return null;
   return <View style={{ flex: 1 }}>

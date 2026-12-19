@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr } from '../../src/i18n';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { colors } from '@brick/tokens';
@@ -24,7 +25,7 @@ export default function Result() {
     setMsg(res === 'added' ? 'Added to your bag.' : res === 'max' ? 'You have the maximum of 3 of this set.' : 'Your bag is for another store.');
   };
   return <Screen>
-    <Header title="Price check" onBack={() => r.back()} />
+    <Header title={tr('Price check')} onBack={() => r.back()} />
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
       <BranchCard name={name} onChange={() => r.push('/stores')} />
       <Art k={d.imageKey} size={260} style={{ alignSelf: 'center' }} />
@@ -37,8 +38,8 @@ export default function Result() {
       {noPrice ? <Banner tone="warn" text="We can’t confirm this price right now. Please ask a team member." /> : null}
       <Button title={soldOut ? 'Sold out here' : 'Add to bag'} disabled={soldOut || noPrice} onPress={addToBag} />
       {msg ? <T accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{msg}</T> : null}
-      <Button title="View set details" kind="secondary" onPress={() => r.push(`/set/${d.set}`)} />
-      <Button title="Scan another" kind="secondary" onPress={() => r.replace('/scan')} />
+      <Button title={tr('View set details')} kind="secondary" onPress={() => r.push(`/set/${d.set}`)} />
+      <Button title={tr('Scan another')} kind="secondary" onPress={() => r.replace('/scan')} />
     </ScrollView>
   </Screen>;
 }

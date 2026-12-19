@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { tr } from '../src/i18n';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { client, type Store } from '../src/data';
@@ -34,10 +35,10 @@ export default function Stores() {
   };
   const done = () => { if (!pick) return; setStore(pick); r.canGoBack() ? r.back() : r.replace('/(tabs)'); };
   return <Screen>
-    <Header title="Choose your store" onBack={cur ? () => r.back() : undefined} />
+    <Header title={tr('Choose your store')} onBack={cur ? () => r.back() : undefined} />
     <View style={{ padding: 20, gap: 14, flex: 1 }}>
-      <H1 style={{ fontSize: 28, lineHeight: 30 }}>Where are you shopping?</H1>
-      <Muted>Prices and stock are specific to each branch.</Muted>
+      <H1 style={{ fontSize: 28, lineHeight: 30 }}>{tr('Where are you shopping?')}</H1>
+      <Muted>{tr('Prices and stock are specific to each branch.')}</Muted>
       {(stores ?? []).map((s) => <Pressable key={s.slug} accessibilityRole="radio" accessibilityState={{ selected: pick === s.slug }} onPress={() => { setPick(s.slug); setDiff(null); }}>
         <Card style={{ borderWidth: 2, borderColor: pick === s.slug ? colors.selectedBorder : 'transparent', backgroundColor: pick === s.slug ? colors.selected : colors.well }}><T bold style={{ fontSize: 18 }}>{s.name}</T></Card></Pressable>)}
       {switching && diff ? <Card style={{ gap: 6 }}><T bold>Your bag at {stores?.find((x) => x.slug === pick)?.name}</T>{diff.length === 0 ? <Muted>Everything is available at the same prices.</Muted> : diff.map((c) => <Muted key={c.set}>{c.removed ? `Removed: ${c.name}` : `${c.name}: ${c.was === null ? '—' : formatMoney({ priceMinor: c.was, currency: 'USD' })} → ${c.now === null ? 'unavailable' : formatMoney({ priceMinor: c.now, currency: 'USD' })}`}</Muted>)}</Card> : null}

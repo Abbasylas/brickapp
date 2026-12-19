@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { tr } from '../../src/i18n';
 import { Alert, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
@@ -26,7 +27,7 @@ export default function ReservationScreen() {
   const h = res ? HEAD[res.status] : null;
   return <Screen><Header title={res?.ref ?? 'Reservation'} onBack={() => (r.canGoBack() ? r.back() : r.replace('/(tabs)'))} />
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      {err && !res ? <><Banner tone="warn" text="Can’t load this reservation right now." /><Button title="Retry" onPress={load} /></> : null}
+      {err && !res ? <><Banner tone="warn" text="Can’t load this reservation right now." /><Button title={tr('Retry')} onPress={load} /></> : null}
       {res && h ? <>
         <View style={{ backgroundColor: res.status === 'ready' ? colors.yellow : colors.well, borderRadius: 22, padding: 20, gap: 10, alignItems: 'center' }}>
           <Art k={h.art} size={110} style={{ backgroundColor: '#fff' }} />
@@ -38,8 +39,8 @@ export default function ReservationScreen() {
         </View>
         {err ? <Banner tone="warn" text="Couldn’t refresh. Showing the last update." /> : null}
         <Card style={{ gap: 6 }}><T bold>{res.store.name}</T>{res.lines.map((l) => <View key={l.set} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ flex: 1 }}>{l.quantity} × {l.name}</T><T>{formatMoney({ priceMinor: l.unit.priceMinor * l.quantity, currency: l.unit.currency })}</T></View>)}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T bold>Subtotal</T><T bold>{formatMoney(res.subtotal)}</T></View><Muted>Pay at the store.</Muted></Card>
-        {res.status === 'pending' || res.status === 'ready' ? <Button title="Cancel reservation" kind="secondary" loading={busy} onPress={cancel} /> : <Button title="Back to shop" onPress={() => r.replace('/(tabs)/shop')} />}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T bold>{tr('Subtotal')}</T><T bold>{formatMoney(res.subtotal)}</T></View><Muted>Pay at the store.</Muted></Card>
+        {res.status === 'pending' || res.status === 'ready' ? <Button title={tr('Cancel reservation')} kind="secondary" loading={busy} onPress={cancel} /> : <Button title="Back to shop" onPress={() => r.replace('/(tabs)/shop')} />}
       </> : null}
     </ScrollView></Screen>;
 }

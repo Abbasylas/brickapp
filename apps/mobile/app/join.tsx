@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { tr } from '../src/i18n';
 import { TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { colors, fonts } from '@brick/tokens';
@@ -31,7 +32,7 @@ export default function Join() {
   return <Screen>
     <Header title="Brick Club" onBack={() => r.back()} />
     <View style={{ padding: 20, gap: 14 }}>
-      <H1 style={{ fontSize: 28, lineHeight: 30 }}>Join Brick Club</H1>
+      <H1 style={{ fontSize: 28, lineHeight: 30 }}>{tr('Join Brick Club')}</H1>
       <Muted style={{ fontSize: 15, lineHeight: 22 }}>We’ll text you a 6-digit code to confirm it’s you. Standard message rates may apply. We use your number only to sign you in and to tell you when a reservation is ready.</Muted>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ backgroundColor: colors.well, borderRadius: 14, minHeight: 56, paddingHorizontal: 14, justifyContent: 'center' }}><T bold style={{ fontSize: 18 }}>+961</T></View>
@@ -39,7 +40,7 @@ export default function Join() {
           style={{ flex: 1, backgroundColor: colors.well, borderRadius: 14, minHeight: 56, paddingHorizontal: 16, fontSize: 20, fontFamily: fonts.bold, color: colors.ink, writingDirection: 'ltr' }} />
       </View>
       {err ? <Banner tone="warn" text={err} /> : null}
-      <Button title="Send code" onPress={go} loading={busy} disabled={phone.replace(/\D/g, '').length < 7} />
+      <Button title={tr('Send code')} onPress={go} loading={busy} disabled={phone.replace(/\D/g, '').length < 7} />
       <Muted>Lebanese mobile numbers only for now.</Muted>
     </View>
   </Screen>;

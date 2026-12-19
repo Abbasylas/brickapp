@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr } from '../../src/i18n';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
@@ -19,8 +20,8 @@ export default function Bag() {
   }, [applyQuote]);
   const known = lines.filter((l) => l.priceMinor !== null);
   const cur = lines[0]?.currency ?? 'USD'; const total = known.reduce((a, l) => a + l.priceMinor! * l.quantity, 0);
-  return <Screen><Header title="Bag" onBack={() => r.back()} />
-    {lines.length === 0 ? <View style={{ padding: 20, gap: 14 }}><H2>Your bag is empty</H2><Muted>Scan a box to check this store’s price, then add it here.</Muted><Button title="Scan a barcode" onPress={() => r.push('/scan')} /></View> :
+  return <Screen><Header title={tr('Bag')} onBack={() => r.back()} />
+    {lines.length === 0 ? <View style={{ padding: 20, gap: 14 }}><H2>{tr('Your bag is empty')}</H2><Muted>Scan a box to check this store’s price, then add it here.</Muted><Button title={tr('Scan a barcode')} onPress={() => r.push('/scan')} /></View> :
     <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
       {stale ? <Banner tone="warn" text="Can’t refresh prices right now. These are the last prices we saw." /> : null}
       {changes.map((c) => <Banner key={c.set} tone="warn" text={c.removed ? `${c.name} was removed: ${c.stock === 'sold_out' ? 'sold out' : 'not available'} at this store.` : `${c.name}: price changed${c.now === null ? ' (now unavailable)' : ` to ${formatMoney({ priceMinor: c.now, currency: 'USD' })}`}.`} />)}
@@ -36,13 +37,13 @@ export default function Bag() {
             <T bold accessibilityLabel={`Quantity ${l.quantity}`} style={{ minWidth: 24, textAlign: 'center', fontSize: 18 }}>{l.quantity}</T>
             <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${l.name}`} disabled={l.quantity >= MAX_PER_SET} onPress={() => setQty(l.set, l.quantity + 1)} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><T bold style={{ fontSize: 24, opacity: l.quantity >= MAX_PER_SET ? 0.3 : 1 }}>+</T></Pressable>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${l.name}`} onPress={() => remove(l.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: '#DB251E' }}>Remove</T></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${l.name}`} onPress={() => remove(l.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: '#DB251E' }}>{tr('Remove')}</T></Pressable>
         </View>
       </Card>)}
       <Muted>Max {MAX_PER_SET} per set. Prices are rechecked when you reserve.</Muted>
       {known.length < lines.length ? <Banner tone="warn" text="Some prices are unavailable and aren’t in the total." /> : null}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T bold style={{ fontSize: 18 }}>Subtotal</T><T bold style={{ fontSize: 18 }}>{formatMoney({ priceMinor: total, currency: cur })}</T></View>
-      <Button title="Review pickup" disabled={known.length < lines.length} onPress={() => { if (requireMember(r, '/bag/review', 'reserve')) r.push('/bag/review'); }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T bold style={{ fontSize: 18 }}>{tr('Subtotal')}</T><T bold style={{ fontSize: 18 }}>{formatMoney({ priceMinor: total, currency: cur })}</T></View>
+      <Button title={tr('Review pickup')} disabled={known.length < lines.length} onPress={() => { if (requireMember(r, '/bag/review', 'reserve')) r.push('/bag/review'); }} />
       <Muted>You’ll sign in with your phone to reserve. Pay at the counter.</Muted>
     </ScrollView>}
   </Screen>;
