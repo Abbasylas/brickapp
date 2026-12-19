@@ -2,10 +2,11 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
-import { useBag, MAX_PER_SET, type Repriced } from '../src/state/bag';
-import { client } from '../src/data';
-import { Art, Button, Card, H2, Header, Muted, Screen, T, Banner } from '../src/ui/kit';
-import { STORE_NAMES } from '../src/ui/format';
+import { useBag, MAX_PER_SET, type Repriced } from '../../src/state/bag';
+import { client } from '../../src/data';
+import { requireMember } from '../../src/auth/requireMember';
+import { Art, Button, Card, H2, Header, Muted, Screen, T, Banner } from '../../src/ui/kit';
+import { STORE_NAMES } from '../../src/ui/format';
 
 export default function Bag() {
   const r = useRouter(); const { lines, store, setQty, remove, applyQuote } = useBag();
@@ -41,8 +42,8 @@ export default function Bag() {
       <Muted>Max {MAX_PER_SET} per set. Prices are rechecked when you reserve.</Muted>
       {known.length < lines.length ? <Banner tone="warn" text="Some prices are unavailable and aren’t in the total." /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T bold style={{ fontSize: 18 }}>Subtotal</T><T bold style={{ fontSize: 18 }}>{formatMoney({ priceMinor: total, currency: cur })}</T></View>
-      <Button title="Reserve for pickup" disabled onPress={() => {}} />
-      <Muted>Reservations open with Brick Club sign-in (coming in the next milestone).</Muted>
+      <Button title="Review pickup" disabled={known.length < lines.length} onPress={() => { if (requireMember(r, '/bag/review', 'reserve')) r.push('/bag/review'); }} />
+      <Muted>You’ll sign in with your phone to reserve. Pay at the counter.</Muted>
     </ScrollView>}
   </Screen>;
 }

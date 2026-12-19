@@ -26,6 +26,7 @@ export default function Me() {
     <H2>{member.displayName ? `Hi, ${member.displayName}` : 'Hi, builder'}</H2>
     <Muted style={{ writingDirection: 'ltr', textAlign: 'left' }}>{member.phoneMasked}</Muted>
     <Row label="Wishlist" value={String(wishes)} onPress={() => r.push('/wishlist')} />
+    <Row label="Reservations" onPress={() => r.push('/reservations')} />
     <Row label="Store" value={STORE_NAMES[store ?? ''] ?? 'Choose'} onPress={() => r.push('/stores')} />
     <T bold>Display name (optional)</T>
     <TextInput accessibilityLabel="Display name" value={name} onChangeText={setName} onEndEditing={() => save({ displayName: name.trim() || null })} maxLength={40} style={{ backgroundColor: colors.well, borderRadius: 14, minHeight: 52, paddingHorizontal: 16, fontSize: 16, fontFamily: fonts.body, color: colors.ink }} />
