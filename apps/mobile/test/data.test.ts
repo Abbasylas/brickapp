@@ -53,3 +53,27 @@ describe('bag', () => {
     expect(useBag.getState().store).toBeNull(); expect(useBag.getState().add('verdun', line)).toBe('added');
   });
 });
+
+describe('search and repricing', () => {
+  it('search by name/theme/number; budget excludes unknown prices; availability filters sold out', async () => {
+    expect((await fixtureClient.search({ store: 'dbayeh', q: 'jeep' })).items.map((i) => i.set)).toEqual(['42227']);
+    expect((await fixtureClient.search({ store: 'dbayeh', q: '7141' })).items).toHaveLength(0);
+    expect((await fixtureClient.search({ store: 'dbayeh', q: 'ninjago' })).items[0]!.set).toBe('71847');
+    expect((await fixtureClient.search({ store: 'dbayeh', maxPriceMinor: 10000 })).items.map((i) => i.set)).toEqual(['42227']);
+    useScenario.getState().set('stale');
+    expect((await fixtureClient.search({ store: 'dbayeh', maxPriceMinor: 99999999 })).items).toHaveLength(0);
+    useScenario.getState().set('normal');
+    expect((await fixtureClient.search({ store: 'verdun', available: true })).items.map((i) => i.set).sort()).toEqual(['31215', '71847']);
+    const asc = (await fixtureClient.search({ store: 'dbayeh', sort: 'price_asc' })).items.map((i) => i.set);
+    expect(asc[0]).toBe('42227');
+  });
+  it('bag quote drops sold-out lines and reports price changes', async () => {
+    const line = { set: '42227', name: 'Jeep', theme: 'Technic', imageKey: 'jeep', priceMinor: 7500, currency: 'USD' };
+    useBag.getState().clear(); useBag.getState().add('verdun', line);
+    const ch = useBag.getState().applyQuote(await fixtureClient.quote('verdun', [{ set: '42227', quantity: 1 }]));
+    expect(ch).toMatchObject([{ set: '42227', removed: true }]); expect(useBag.getState().lines).toHaveLength(0);
+    useBag.getState().add('dbayeh', line);
+    const ch2 = useBag.getState().applyQuote(await fixtureClient.quote('dbayeh', [{ set: '42227', quantity: 1 }]));
+    expect(ch2).toMatchObject([{ was: 7500, now: 7900, removed: false }]); expect(useBag.getState().lines[0]!.priceMinor).toBe(7900);
+  });
+});

@@ -2,17 +2,27 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
-import { useBag, MAX_PER_SET } from '../src/state/bag';
+import { useBag, MAX_PER_SET, type Repriced } from '../src/state/bag';
+import { client } from '../src/data';
 import { Art, Button, Card, H2, Header, Muted, Screen, T, Banner } from '../src/ui/kit';
 import { STORE_NAMES } from '../src/ui/format';
 
 export default function Bag() {
-  const r = useRouter(); const { lines, store, setQty, remove } = useBag();
+  const r = useRouter(); const { lines, store, setQty, remove, applyQuote } = useBag();
+  const [changes, setChanges] = React.useState<Repriced[]>([]); const [stale, setStale] = React.useState(false);
+  // Reprice against the branch when the bag opens. If the check fails the bag stays editable, labelled as last known.
+  React.useEffect(() => {
+    const cur = useBag.getState(); if (!cur.store || !cur.lines.length) return; const ac = new AbortController();
+    client.quote(cur.store, cur.lines.map((l) => ({ set: l.set, quantity: l.quantity })), ac.signal).then((q) => { if (!ac.signal.aborted) { setStale(false); setChanges(applyQuote(q)); } }).catch((e) => { if ((e as Error).name !== 'AbortError') setStale(true); });
+    return () => ac.abort();
+  }, [applyQuote]);
   const known = lines.filter((l) => l.priceMinor !== null);
   const cur = lines[0]?.currency ?? 'USD'; const total = known.reduce((a, l) => a + l.priceMinor! * l.quantity, 0);
   return <Screen><Header title="Bag" onBack={() => r.back()} />
     {lines.length === 0 ? <View style={{ padding: 20, gap: 14 }}><H2>Your bag is empty</H2><Muted>Scan a box to check this store’s price, then add it here.</Muted><Button title="Scan a barcode" onPress={() => r.push('/scan')} /></View> :
     <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+      {stale ? <Banner tone="warn" text="Can’t refresh prices right now. These are the last prices we saw." /> : null}
+      {changes.map((c) => <Banner key={c.set} tone="warn" text={c.removed ? `${c.name} was removed: ${c.stock === 'sold_out' ? 'sold out' : 'not available'} at this store.` : `${c.name}: price changed${c.now === null ? ' (now unavailable)' : ` to ${formatMoney({ priceMinor: c.now, currency: 'USD' })}`}.`} />)}
       <Muted>Pickup at {STORE_NAMES[store ?? ''] ?? 'your store'} · pay at the counter</Muted>
       {lines.map((l) => <Card key={l.set} style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>

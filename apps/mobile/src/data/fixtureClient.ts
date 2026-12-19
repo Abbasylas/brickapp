@@ -1,5 +1,5 @@
 import { DEMO_SETS, DEMO_STORES, DEMO_CURRENCY, normalizeGtin, type DemoSet } from '@brick/contracts';
-import { ClientError, type BranchView, type DataClient, type LookupResult } from './types';
+import { ClientError, type BranchView, type DataClient, type LookupResult, type SetSummary } from './types';
 import { useScenario } from './scenario';
 
 const abortErr = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
@@ -31,7 +31,24 @@ function gate(signal?: AbortSignal) {
 }
 const delay = (signal?: AbortSignal) => new Promise<void>((res, rej) => { const t = setTimeout(res, 250); signal?.addEventListener('abort', () => { clearTimeout(t); rej(abortErr()); }); });
 
+const norm = (x: string) => x.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '');
 export const fixtureClient: DataClient = {
+  async search(p, signal) {
+    await delay(signal); const sc = gate(signal); const idx = Math.max(0, DEMO_STORES.findIndex((s) => s.slug === p.store));
+    let rows: SetSummary[] = DEMO_SETS.map((d) => ({ set: d.set, name: d.name, theme: d.theme, pieces: d.pieces, minAge: d.age, imageKey: d.art, branch: view(d, idx, sc) }));
+    const q = p.q ? norm(p.q) : '';
+    if (q) rows = rows.filter((r) => norm(r.name).includes(q) || norm(r.theme).includes(q) || r.set.startsWith(q));
+    if (p.theme) rows = rows.filter((r) => r.theme === p.theme);
+    if (p.maxPriceMinor) rows = rows.filter((r) => r.branch.offer?.priceMinor != null && r.branch.offer.priceMinor <= p.maxPriceMinor!); // unknown price never matches a budget
+    if (p.available) rows = rows.filter((r) => r.branch.carried && r.branch.stock.status !== 'sold_out');
+    const pr = (r: SetSummary) => r.branch.offer?.priceMinor ?? Number.POSITIVE_INFINITY;
+    if (p.sort === 'price_asc') rows.sort((a, b) => pr(a) - pr(b)); else if (p.sort === 'price_desc') rows.sort((a, b) => (pr(b) === Infinity ? -1 : pr(b)) - (pr(a) === Infinity ? -1 : pr(a)));
+    return { total: rows.length, items: rows };
+  },
+  async quote(store, lines, signal) {
+    await delay(signal); const sc = gate(signal); const idx = Math.max(0, DEMO_STORES.findIndex((s) => s.slug === store));
+    return { store, lines: lines.map((l) => { const d = DEMO_SETS.find((x) => x.set === l.set); return d ? { set: l.set, quantity: l.quantity, known: true, name: d.name, imageKey: d.art, branch: view(d, idx, sc) } : { set: l.set, quantity: l.quantity, known: false }; }) };
+  },
   async stores() { return DEMO_STORES.map((s) => ({ ...s })); },
   async lookupByGtin(store, raw, signal) {
     const g = normalizeGtin(raw);

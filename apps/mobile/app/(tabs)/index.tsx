@@ -15,6 +15,7 @@ export default function Home() {
   return <Screen><ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.ink }} accessibilityRole="header">BRICK STORE</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Wishlist" onPress={() => r.push('/wishlist')} style={{ minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }}><T bold style={{ fontSize: 22, color: colors.red }}>♡</T></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Bag, ${bag} items`} onPress={() => r.push('/bag')} style={{ minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' }}><T bold>Bag{bag ? ` (${bag})` : ''}</T></Pressable>
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Change store" onPress={() => r.push('/stores')} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ fontSize: 17 }}>{NAMES[store ?? ''] ?? 'Choose store'} ⌄</T></Pressable>
