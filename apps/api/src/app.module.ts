@@ -22,6 +22,7 @@ import { StaffService } from './staff/staff.service.js';
 import { StaffController, StaffGuard } from './staff/staff.controller.js';
 import { GamesService } from './games/games.service.js';
 import { GamesController } from './games/games.controller.js';
+import { NotificationsService } from './notifications/notifications.service.js';
 import { ReservationsController } from './reservations/reservations.controller.js';
 
 export const coreProviders = [
@@ -36,6 +37,6 @@ export const coreProviders = [
 
 @Module({
   controllers: [CatalogController, HealthController, AuthController, MeController, ReservationsController, StaffController, GamesController],
-  providers: [...coreProviders, CatalogService, SessionService, AuthService, MemberGuard, MeService, InventoryService, ReservationsService, StaffService, StaffGuard, GamesService],
+  providers: [...coreProviders, CatalogService, SessionService, AuthService, MemberGuard, MeService, InventoryService, ReservationsService, StaffService, StaffGuard, GamesService, NotificationsService],
 })
 export class AppModule {}
