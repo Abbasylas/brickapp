@@ -47,12 +47,18 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@nestjs/testing':
+        specifier: ^12.7.3
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
       '@types/express':
         specifier: ^5.0.0
         version: 5.0.6
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
+      mariadb:
+        specifier: ^3.5.6
+        version: 3.5.6
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@22.20.8)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
@@ -307,6 +313,19 @@ packages:
       '@nestjs/common': ^12.0.0
       '@nestjs/core': ^12.0.0
       rxjs: ^7.1.0
+
+  '@nestjs/testing@12.7.3':
+    resolution: {integrity: sha512-dZDRdWl8EkHjSr2weTRD6Q4Z/olT+wPFxoPHTb/IjAVgxCxnJroQVYVQQlgOqgLlbzS9ZhRLQgzR1fYJ739mtw==}
+    peerDependencies:
+      '@nestjs/common': ^12.0.0
+      '@nestjs/core': ^12.0.0
+      '@nestjs/microservices': ^12.0.0
+      '@nestjs/platform-express': ^12.0.0
+    peerDependenciesMeta:
+      '@nestjs/microservices':
+        optional: true
+      '@nestjs/platform-express':
+        optional: true
 
   '@phc/format@1.0.0':
     resolution: {integrity: sha512-m7X9U6BG2+J+R1lSOdCiITLLrxm+cWlNI3HUFA92oLO77ObGNzaKdh8pMLqdZcshtkKuV84olNNXDfMc4FezBQ==}
@@ -1178,6 +1197,10 @@ packages:
     resolution: {integrity: sha512-3m0vdfgRkjle5/9hHl4R7rlVvnDA7QfuFSNkdIAQNROWKOS0J3b9IQK9HaZSCGEVKiDUbFXFiINfC+cmR5P/aA==}
     engines: {node: '>= 20.0.0'}
 
+  mariadb@3.5.6:
+    resolution: {integrity: sha512-6jRhemv/p+BmNrkxQ6cAuu0rQS50ZXI31SsZi0iWx1AtMrmjFvErcejkhIk5Gn84ss8aHGmk6bfwZswdT6pdHg==}
+    engines: {node: '>= 20.0.0'}
+
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
@@ -1776,6 +1799,14 @@ snapshots:
       tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
+
+  '@nestjs/testing@12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)':
+    dependencies:
+      '@nestjs/common': 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      tslib: 2.9.1
+    optionalDependencies:
+      '@nestjs/platform-express': 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(rxjs@7.8.2)
 
   '@phc/format@1.0.0': {}
 
@@ -2682,6 +2713,14 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   mariadb@3.5.4:
+    dependencies:
+      '@types/geojson': 7946.0.16
+      '@types/node': 22.20.8
+      denque: 2.1.0
+      iconv-lite: 0.7.3
+      lru-cache: 11.6.3
+
+  mariadb@3.5.6:
     dependencies:
       '@types/geojson': 7946.0.16
       '@types/node': 22.20.8

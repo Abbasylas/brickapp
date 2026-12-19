@@ -7,15 +7,25 @@ import { PublicRateLimitGuard } from './common/rate-limit.guard.js';
 import { CatalogService } from './catalog/catalog.service.js';
 import { CatalogController } from './catalog/catalog.controller.js';
 import { HealthController } from './health.controller.js';
+import { SMS, FakeSmsAdapter, TwilioVerifyAdapter } from './adapters/sms.js';
+import { SessionService } from './auth/session.service.js';
+import { AuthService } from './auth/auth.service.js';
+import { AuthController } from './auth/auth.controller.js';
+import { MemberGuard } from './auth/member.guard.js';
+import { MeService } from './me/me.service.js';
+import { MeController } from './me/me.controller.js';
+import { CONFIG as CFG, type Config } from './config.js';
 
 export const coreProviders = [
   { provide: CONFIG, useFactory: () => loadConfig() },
   { provide: CLOCK, useValue: systemClock },
   PrismaService, RateLimitService, PublicRateLimitGuard,
+  FakeSmsAdapter, TwilioVerifyAdapter,
+  { provide: SMS, inject: [CFG, FakeSmsAdapter, TwilioVerifyAdapter], useFactory: (c: Config, f: FakeSmsAdapter, t: TwilioVerifyAdapter) => (c.SMS_PROVIDER === 'twilio' ? t : f) },
 ];
 
 @Module({
-  controllers: [CatalogController, HealthController],
-  providers: [...coreProviders, CatalogService],
+  controllers: [CatalogController, HealthController, AuthController, MeController],
+  providers: [...coreProviders, CatalogService, SessionService, AuthService, MemberGuard, MeService],
 })
 export class AppModule {}
