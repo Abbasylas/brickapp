@@ -27,7 +27,7 @@ export async function seedDemo(db: PrismaService, now = new Date()) {
     await db.barcode.upsert({ where: { gtin14: s.gtin13.padStart(14, '0') }, update: {}, create: { gtin14: s.gtin13.padStart(14, '0'), setId: set.id, source: 'fixture' } });
     for (let i = 0; i < stores.length; i++) {
       const store = stores[i]!;
-      await db.branchOffer.upsert({
+      if (s.priceMinor !== null) await db.branchOffer.upsert({
         where: { storeId_setId: { storeId: store.id, setId: set.id } }, update: {},
         create: { storeId: store.id, setId: set.id, priceMinor: BigInt(s.priceMinor), currency: DEMO_CURRENCY, observedAt: now, sourceVersion: 1 },
       });

@@ -11,7 +11,9 @@ export function makeDevReservations(): ReservationsClient {
   return {
     async create(_t, p) {
       const ex = keys.get(p.key); if (ex) return view(all.get(ex)!);
-      const lines = p.lines.map((l) => { const d = DEMO_SETS.find((x) => x.set === l.set)!; return { set: l.set, name: d.name, imageKey: d.art, quantity: l.quantity, unit: { priceMinor: d.priceMinor, currency: 'USD' } }; });
+      const unpriced = p.lines.filter((l) => DEMO_SETS.find((x) => x.set === l.set)?.priceMinor == null); // like the API: no known price, no hold
+      if (unpriced.length) throw new ReserveError('QUOTE_CHANGED', unpriced.map((l) => ({ set: l.set, reason: 'price_unavailable' })));
+      const lines = p.lines.map((l) => { const d = DEMO_SETS.find((x) => x.set === l.set)!; return { set: l.set, name: d.name, imageKey: d.art, quantity: l.quantity, unit: { priceMinor: d.priceMinor!, currency: 'USD' } }; });
       const id = `dev-${all.size + 1}`; const r = { id, ref: 'BS-D3V' + (all.size + 1), status: 'pending' as const, store: { slug: p.store, name: p.store }, subtotal: { priceMinor: lines.reduce((a, l) => a + l.unit.priceMinor * l.quantity, 0), currency: 'USD' }, payment: 'pay_at_store' as const, pickupCode: null, pendingExpiresAt: new Date(Date.now() + 2 * 3600e3).toISOString(), collectBy: null, createdAt: new Date().toISOString(), lines, t0: Date.now() };
       all.set(id, r); keys.set(p.key, id); return view(r);
     },

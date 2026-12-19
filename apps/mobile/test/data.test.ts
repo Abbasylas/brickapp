@@ -63,7 +63,8 @@ describe('search and repricing', () => {
     useScenario.getState().set('stale');
     expect((await fixtureClient.search({ store: 'dbayeh', maxPriceMinor: 99999999 })).items).toHaveLength(0);
     useScenario.getState().set('normal');
-    expect((await fixtureClient.search({ store: 'verdun', available: true })).items.map((i) => i.set).sort()).toEqual(['31215', '71847']);
+    const verdun = (await fixtureClient.search({ store: 'verdun', available: true })).items.map((i) => i.set);
+    expect(verdun).toEqual(expect.arrayContaining(['31215', '71847'])); expect(verdun).not.toContain('42227'); expect(verdun).not.toContain('76419'); // sold out there
     const asc = (await fixtureClient.search({ store: 'dbayeh', sort: 'price_asc' })).items.map((i) => i.set);
     expect(asc[0]).toBe('42227');
   });

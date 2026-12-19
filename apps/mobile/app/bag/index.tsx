@@ -36,7 +36,7 @@ export default function Bag() {
             <T bold accessibilityLabel={`Quantity ${l.quantity}`} style={{ minWidth: 24, textAlign: 'center', fontSize: 18 }}>{l.quantity}</T>
             <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${l.name}`} disabled={l.quantity >= MAX_PER_SET} onPress={() => setQty(l.set, l.quantity + 1)} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><T bold style={{ fontSize: 24, opacity: l.quantity >= MAX_PER_SET ? 0.3 : 1 }}>+</T></Pressable>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${l.name}`} onPress={() => remove(l.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: '#DB251E' }}>{'Remove'}</T></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${l.name}`} onPress={() => remove(l.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T bold style={{ color: '#EA1824' }}>{'Remove'}</T></Pressable>
         </View>
       </Card>)}
       <Muted>Max {MAX_PER_SET} per set. Prices are rechecked when you reserve.</Muted>

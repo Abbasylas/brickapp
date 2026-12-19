@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { colors, fonts } from '@brick/tokens';
 import { useBranch } from '../../src/state/branch';
 import { useBag } from '../../src/state/bag';
@@ -20,7 +21,7 @@ export default function Home() {
   const hero = items[0], shelf = items.slice(1, 3);
   return <Screen><ScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.ink }} accessibilityRole="header">BRICK STORE</Text>
+      <Image source={require('../../assets/brand/logo.png')} style={{ width: 118, height: 46 }} contentFit="contain" accessibilityLabel="Brick Store" accessibilityRole="header" />
       <Pressable accessibilityRole="button" accessibilityLabel="Wishlist" onPress={() => r.push('/wishlist')} style={{ minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center' }}><T bold style={{ fontSize: 22, color: colors.red }}>♡</T></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={`Bag, ${bag} items`} onPress={() => r.push('/bag')} style={{ minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' }}><T bold>Bag{bag ? ` (${bag})` : ''}</T></Pressable>
     </View>

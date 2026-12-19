@@ -1,10 +1,10 @@
-// Source: design/gallery.html and design/PLAN.md (Visual implementation).
+// Brand red/yellow sampled from the Brick Store logo (#EA1824 / #FFF200); the rest from design/gallery.html.
 export const colors = {
-  yellow: '#FFDA14', red: '#DB251E', ink: '#171A20', well: '#F3F4F4', green: '#08704B',
-  muted: '#5B616A', navInactive: '#636974', navActive: '#CE211A', hairline: '#E5E7EA',
-  pricePanel: '#FFF6C5', selected: '#FFF8CE', selectedBorder: '#EFC600', matched: '#DCF6EA',
-  tileEdge: '#DAA900', chipDark: '#191B20', disabledBg: '#E7E9EB', disabledFg: '#626975',
-  toggleOn: '#118253', white: '#FFFFFF', scanLine: '#FF3D37', cameraBg: '#131719',
+  yellow: '#FFF200', red: '#EA1824', ink: '#171A20', well: '#F3F4F4', green: '#08704B',
+  muted: '#5B616A', navInactive: '#636974', navActive: '#EA1824', hairline: '#E5E7EA',
+  pricePanel: '#FFF6C5', selected: '#FFF8CE', selectedBorder: '#E6D600', matched: '#DCF6EA',
+  tileEdge: '#D4C800', chipDark: '#191B20', disabledBg: '#E7E9EB', disabledFg: '#626975',
+  toggleOn: '#118253', white: '#FFFFFF', scanLine: '#FF3B44', cameraBg: '#131719',
 } as const;
 
 export const fonts = {

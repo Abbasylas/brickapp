@@ -8,12 +8,12 @@ const STOCK_LOW = 2;
 
 function view(d: DemoSet, i: number, scenario: string): BranchView {
   const n = scenario === 'sold_out' ? 0 : d.onHand[i]!;
-  const stale = scenario === 'stale';
+  const stale = scenario === 'stale' || d.priceMinor === null; // unknown price behaves like a suppressed one: never 0
   return {
     carried: !(scenario === 'not_carried' && i === 0),
     stock: { status: n <= 0 ? 'sold_out' : n <= STOCK_LOW ? 'low_stock' : 'in_stock', observedAt: NOW() },
     // A stale feed suppresses the price: unknown, not zero.
-    offer: { priceMinor: stale ? null : d.priceMinor, currency: DEMO_CURRENCY, version: 1, observedAt: stale ? new Date(Date.now() - 36 * 3600e3).toISOString() : NOW(), freshness: stale ? 'suppressed' : 'current' },
+    offer: { priceMinor: stale ? null : d.priceMinor!, currency: DEMO_CURRENCY, version: 1, observedAt: stale ? new Date(Date.now() - 36 * 3600e3).toISOString() : NOW(), freshness: stale ? 'suppressed' : 'current' },
   };
 }
 function result(d: DemoSet, store: string, gtin14: string | null, scenario: string): LookupResult {

@@ -68,16 +68,22 @@ describe('search', () => {
   });
   it('filters by availability and budget, sorts by price', async () => {
     const avail = await c.call('GET', '/v1/sets?store=verdun&available=true');
-    expect(avail.body.items.map((i: any) => i.set).sort()).toEqual(['31215', '71847']); // 42227 and 76419 are sold out at Verdun
+    const av = avail.body.items.map((i: any) => i.set);
+    expect(av).toEqual(expect.arrayContaining(['31215', '71847'])); expect(av).not.toContain('42227'); expect(av).not.toContain('76419'); // sold out at Verdun
     const cheap = await c.call('GET', '/v1/sets?store=dbayeh&maxPriceMinor=17000&sort=price_asc');
     expect(cheap.body.items.map((i: any) => i.set)).toEqual(['42227', '71847']);
   });
-  it('paginates with an opaque cursor', async () => {
-    const p1 = await c.call('GET', '/v1/sets?store=dbayeh&limit=3&sort=price_asc');
-    expect(p1.body.items).toHaveLength(3);
-    const p2 = await c.call('GET', `/v1/sets?store=dbayeh&limit=3&sort=price_asc&cursor=${p1.body.nextCursor}`);
-    expect(p2.body.items).toHaveLength(1);
-    expect(p2.body.nextCursor).toBeNull();
+  it('paginates with an opaque cursor; sets with no known price sort last, never as 0', async () => {
+    const seen: string[] = []; let cursor: string | null = null; let pages = 0;
+    do {
+      const r: any = await c.call('GET', `/v1/sets?store=dbayeh&limit=4&sort=price_asc${cursor ? `&cursor=${cursor}` : ''}`);
+      expect(r.body.items.length).toBeLessThanOrEqual(4); seen.push(...r.body.items.map((i: any) => i.set));
+      for (const i of r.body.items) if (i.branch.offer) expect(i.branch.offer.priceMinor).not.toBe(0);
+      cursor = r.body.nextCursor; pages++;
+    } while (cursor && pages < 10);
+    expect(new Set(seen).size).toBe(seen.length); // no duplicates across pages
+    expect(seen).toHaveLength(13);
+    expect(seen.slice(0, 4)).toEqual(['42227', '71847', '76419', '31215']); // the priced sets come first
   });
   it('empty result is a normal 200', async () => {
     const r = await c.call('GET', '/v1/sets?store=dbayeh&q=zzzz');
