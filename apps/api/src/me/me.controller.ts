@@ -34,5 +34,6 @@ export class MeController {
   @Delete('alerts') @HttpCode(204) async clearAlert(@MemberId() id: string, @Query() q: unknown) { const p = z.object({ store: slug, set: setNo }).parse(q); await this.me.clearAlert(id, p.store, p.set); }
   @Put('alerts/wishlist') setWl(@MemberId() id: string, @Body() b: unknown) { const p = z.object({ store: slug, on: z.boolean() }).parse(b); return this.me.setWishlistAlerts(id, p.store, p.on); }
 
+  @Delete('push-token') @HttpCode(204) async clearPush(@MemberId() id: string) { await this.me.clearPushTokens(id); }
   @Put('push-token') @HttpCode(204) async push(@MemberId() id: string, @Body() b: unknown) { const p = z.object({ token: z.string().min(10).max(200), platform: z.enum(['ios', 'android']) }).parse(b); await this.me.setPushToken(id, p.token, p.platform); }
 }

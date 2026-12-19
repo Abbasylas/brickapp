@@ -4,6 +4,16 @@ import { authClient } from './index';
 import { AuthError, type Member, type Tokens } from './types';
 import { kv } from '../state/kv';
 import { useWishlist } from '../state/wishlist';
+import { useLocalBuilds } from '../state/localBuilds';
+
+/** Uploads the guest shelf once. Items the server rejects stay on the phone; accepted ones are removed locally. */
+async function mergeLocalBuilds(): Promise<void> {
+  const { memberCall } = await import('../member/api'); // lazy: member/api imports this module
+  const lb = useLocalBuilds.getState();
+  for (const b of lb.items) {
+    try { await memberCall('POST', '/v1/me/builds', { set: b.set, totalBags: b.totalBags, currentBag: b.currentBag }); lb.remove(b.id); } catch { /* keep it locally */ }
+  }
+}
 
 const RK = 'refresh_token';
 const OPTS = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
@@ -30,6 +40,7 @@ export const useSession = create<S>((set, get) => ({
     await SecureStore.setItemAsync(RK, t.refreshToken, OPTS);
     set({ status: 'member', member: t.member, access: t.accessToken });
     const sets = useWishlist.getState().sets; if (sets.length) await authClient.mergeWishes(t.accessToken, sets).catch(() => {}); // guest list merges by set number; nothing is lost on failure
+    await mergeLocalBuilds(); // guest collection uploads once, only after sign-in
   },
   async signOut() {
     const { access } = get(); const rt = await SecureStore.getItemAsync(RK).catch(() => null);

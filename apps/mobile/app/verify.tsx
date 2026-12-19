@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { tr } from '../src/i18n';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { authClient } from '../src/auth';
@@ -37,15 +36,15 @@ export default function Verify() {
     catch (e) { setErr(joinError(e)); if (e instanceof AuthError && e.retryAfterSeconds) setWait(e.retryAfterSeconds); }
   };
   return <Screen>
-    <Header title={tr('Verify')} onBack={() => r.back()} />
+    <Header title={'Verify'} onBack={() => r.back()} />
     <View style={{ padding: 20, gap: 16 }}>
-      <H1 style={{ fontSize: 28, lineHeight: 30 }}>{tr('Enter your code')}</H1>
+      <H1 style={{ fontSize: 28, lineHeight: 30 }}>{'Enter your code'}</H1>
       <Muted style={{ fontSize: 15 }}>We sent a 6-digit code to <T bold style={{ writingDirection: 'ltr' }}>{masked}</T>.</Muted>
       <OtpField value={code} onChange={setCode} onComplete={submit} error={!!err} autoFocus />
       {err ? <View accessibilityLiveRegion="polite"><Banner tone="warn" text={err} /></View> : null}
-      <Button title={tr('Verify')} onPress={() => submit(code)} loading={busy} disabled={code.length !== 6 || locked} />
+      <Button title={'Verify'} onPress={() => submit(code)} loading={busy} disabled={code.length !== 6 || locked} />
       <Button title={wait > 0 ? `Resend code in ${wait}s` : 'Resend code'} kind="secondary" disabled={wait > 0} onPress={resend} />
-      <Button title={tr('Edit number')} kind="secondary" onPress={() => r.back()} />
+      <Button title={'Edit number'} kind="secondary" onPress={() => r.back()} />
     </View>
   </Screen>;
 }

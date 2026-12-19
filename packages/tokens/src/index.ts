@@ -9,7 +9,6 @@ export const colors = {
 
 export const fonts = {
   body: 'DMSans_400Regular', bold: 'DMSans_700Bold', display: 'BarlowCondensed_700Bold_Italic',
-  arBody: 'IBMPlexSansArabic_400Regular', arBold: 'IBMPlexSansArabic_700Bold',
 } as const;
 
 export const type = {

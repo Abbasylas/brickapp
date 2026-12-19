@@ -93,3 +93,14 @@ describe('/me', () => {
     expect((await c.call('GET', '/v1/me', { token: m.token })).status).toBe(401);
   });
 });
+
+describe('push token', () => {
+  it('registers and clears only the caller\'s tokens', async () => {
+    const a = await member(), b = await member();
+    await c.call('PUT', '/v1/me/push-token', { token: a.token, body: { token: 'ExponentPushToken[aaaaaaaaaa]', platform: 'ios' } });
+    await c.call('PUT', '/v1/me/push-token', { token: b.token, body: { token: 'ExponentPushToken[bbbbbbbbbb]', platform: 'android' } });
+    expect((await c.call('DELETE', '/v1/me/push-token', { token: a.token })).status).toBe(204);
+    expect(await c.db.pushToken.count({ where: { memberId: a.id } })).toBe(0);
+    expect(await c.db.pushToken.count({ where: { memberId: b.id } })).toBe(1);
+  });
+});

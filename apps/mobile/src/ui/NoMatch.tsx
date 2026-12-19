@@ -1,5 +1,4 @@
 import React from 'react';
-import { tr } from '../i18n';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Art, Button, H2, Muted, Screen, T } from './kit';
@@ -23,10 +22,10 @@ export function NoMatch({ reason, onRetry, storeName }: { reason: Reason; onRetr
     <H2 style={{ textAlign: 'center' }}>{c.title}{storeName && (reason === 'unknown' || reason === 'not_carried') ? ` at ${storeName}` : ''}</H2>
     <Muted style={{ textAlign: 'center', fontSize: 15, lineHeight: 22 }}>{c.body}</Muted>
     <View style={{ gap: 10 }}>
-      {retry && onRetry ? <Button title={tr('Retry')} onPress={onRetry} /> : null}
-      <Button title={tr('Enter set number')} kind={retry ? 'secondary' : 'primary'} onPress={() => r.replace('/scan/manual?mode=set')} />
-      <Button title={tr('Scan another')} kind="secondary" onPress={() => r.replace('/scan')} />
-      <Button title={tr('Change store')} kind="secondary" onPress={() => r.push('/stores')} />
+      {retry && onRetry ? <Button title={'Retry'} onPress={onRetry} /> : null}
+      <Button title={'Enter set number'} kind={retry ? 'secondary' : 'primary'} onPress={() => r.replace('/scan/manual?mode=set')} />
+      <Button title={'Scan another'} kind="secondary" onPress={() => r.replace('/scan')} />
+      <Button title={'Change store'} kind="secondary" onPress={() => r.push('/stores')} />
     </View>
     <T style={{ textAlign: 'center', color: '#5B616A', fontSize: 13 }}>Need help? Ask a team member in store.</T>
   </View></Screen>;

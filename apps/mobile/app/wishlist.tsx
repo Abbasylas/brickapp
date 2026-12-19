@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { tr } from '../src/i18n';
 import { ScrollView, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
@@ -13,7 +12,7 @@ export default function Wishlist() {
   const r = useRouter(); const store = useBranch((s) => s.store); const { sets, toggle } = useWishlist(); const [rows, setRows] = useState<SetSummary[] | null>(null);
   useEffect(() => { if (!store) return; const ac = new AbortController(); client.search({ store }, ac.signal).then((x) => setRows(x.items)).catch(() => setRows([])); return () => ac.abort(); }, [store]);
   const mine = (rows ?? []).filter((x) => sets.includes(x.set));
-  return <Screen><Header title={tr('Wishlist')} onBack={() => r.back()} />
+  return <Screen><Header title={'Wishlist'} onBack={() => r.back()} />
     <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
       {sets.length === 0 ? <><H2>Nothing saved yet</H2><Muted>Tap the heart on a set to keep it here. Your list stays on this phone until you join Brick Club.</Muted><Button title="Browse the shop" onPress={() => r.replace('/(tabs)/shop')} /></> :
       mine.map((s) => <Pressable key={s.set} onPress={() => r.push(`/set/${s.set}`)} accessibilityRole="button" style={{ flexDirection: 'row', gap: 12, backgroundColor: colors.well, borderRadius: 19, padding: 12, alignItems: 'center' }}>

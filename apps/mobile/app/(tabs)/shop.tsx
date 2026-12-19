@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { tr } from '../../src/i18n';
 import { FlatList, Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
@@ -28,7 +27,7 @@ export default function Shop() {
   const filtered = activeCount(f) + (f.q ? 1 : 0) > 0;
   return <Screen>
     <View style={{ padding: 20, gap: 12 }}>
-      <H2>{tr('Shop')}</H2>
+      <H2>{'Shop'}</H2>
       <TextInput accessibilityLabel="Search name, theme or set number" placeholder="Search name, theme or set number" value={q} onChangeText={setQ} returnKeyType="search" maxLength={80}
         style={{ backgroundColor: colors.well, borderRadius: 14, minHeight: 52, paddingHorizontal: 16, fontSize: 15, fontFamily: fonts.body, color: colors.ink }} />
       <FlatList horizontal showsHorizontalScrollIndicator={false} data={THEMES} keyExtractor={(x) => x} contentContainerStyle={{ gap: 8 }} renderItem={({ item }) => <Chip label={item} on={f.theme === item} onPress={() => set({ theme: f.theme === item ? undefined : item })} />} />
@@ -40,7 +39,7 @@ export default function Shop() {
       </View>
     </View>
     <FlatList data={items ?? []} keyExtractor={(x) => x.set} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 24 }}
-      ListEmptyComponent={items ? (<View style={{ gap: 12, paddingTop: 20 }}><H2 style={{ fontSize: 19 }}>{tr('Nothing matches')}</H2><Muted>Try a different word, or remove a filter.</Muted>{filtered ? <Button title={tr('Clear filters')} kind="secondary" onPress={() => { clear(); setQ(''); }} /> : null}</View>) : undefined}
+      ListEmptyComponent={items ? (<View style={{ gap: 12, paddingTop: 20 }}><H2 style={{ fontSize: 19 }}>{'Nothing matches'}</H2><Muted>Try a different word, or remove a filter.</Muted>{filtered ? <Button title={'Clear filters'} kind="secondary" onPress={() => { clear(); setQ(''); }} /> : null}</View>) : undefined}
       renderItem={({ item: s }) => { const o = s.branch.offer; return <Pressable accessibilityRole="button" accessibilityLabel={`${s.name}, ${o?.priceMinor == null ? 'price unavailable' : formatMoney({ priceMinor: o.priceMinor, currency: o.currency })}`} onPress={() => r.push(`/set/${s.set}`)} style={{ flexDirection: 'row', gap: 14, backgroundColor: colors.well, borderRadius: 19, padding: 12, alignItems: 'center' }}>
         <Art k={s.imageKey} size={92} style={{ backgroundColor: '#fff' }} />
         <View style={{ flex: 1, gap: 2 }}><Muted>{s.theme} · #{s.set}</Muted><T bold style={{ fontSize: 16 }}>{s.name}</T><T bold>{o?.priceMinor == null ? 'Price unavailable' : formatMoney({ priceMinor: o.priceMinor, currency: o.currency })}</T>{s.branch.carried ? <StockBadge status={s.branch.stock.status} /> : <Muted>Not carried here</Muted>}</View>

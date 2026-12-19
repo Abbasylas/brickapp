@@ -126,4 +126,6 @@ export class MeService {
   async setPushToken(memberId: string, token: string, platform: 'ios' | 'android') {
     await this.db.pushToken.upsert({ where: { token }, update: { memberId, platform }, create: { token, memberId, platform } });
   }
+  /** Removes every push token this member registered (the "notifications off" switch). */
+  async clearPushTokens(memberId: string) { await this.db.pushToken.deleteMany({ where: { memberId } }); }
 }

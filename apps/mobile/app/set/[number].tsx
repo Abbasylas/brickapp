@@ -1,5 +1,4 @@
 import React from 'react';
-import { tr } from '../../src/i18n';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { formatMoney } from '@brick/contracts';
@@ -29,7 +28,7 @@ export default function SetDetails() {
   if (state.status === 'error') return <NoMatch reason={reasonFromCode(state.code)} onRetry={retry} storeName={STORE_NAMES[store ?? '']} />;
   const d = state.data, o = d.branch.offer, ex = { pieces: (d as Partial<SetDetail>).pieces ?? null, minAge: (d as Partial<SetDetail>).minAge ?? null };
   const canAdd = d.branch.carried && d.branch.stock.status !== 'sold_out' && o?.priceMinor != null;
-  return <Screen><Header title={tr('Set details')} onBack={() => r.back()} right={<Pressable accessibilityRole="button" accessibilityLabel={wish.has(d.set) ? 'Remove from wishlist' : 'Save to wishlist'} onPress={() => wish.toggle(d.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T style={{ fontSize: 24, color: colors.red }}>{wish.has(d.set) ? '♥' : '♡'}</T></Pressable>} />
+  return <Screen><Header title={'Set details'} onBack={() => r.back()} right={<Pressable accessibilityRole="button" accessibilityLabel={wish.has(d.set) ? 'Remove from wishlist' : 'Save to wishlist'} onPress={() => wish.toggle(d.set)} style={{ minHeight: 48, justifyContent: 'center' }}><T style={{ fontSize: 24, color: colors.red }}>{wish.has(d.set) ? '♥' : '♡'}</T></Pressable>} />
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
       <Art k={d.imageKey} size={280} style={{ alignSelf: 'center' }} />
       <Label>{d.theme} · #{d.set}</Label><H2>{d.name}</H2>
@@ -44,6 +43,6 @@ export default function SetDetails() {
         {s.branch.carried ? <StockBadge status={s.branch.stock.status} /> : null}
       </Card>)}
       {d.branch.stock.status === 'sold_out' || !d.branch.carried ? <><Button title={alertOn ? 'Stop restock alert' : 'Alert me when back in stock'} kind="secondary" onPress={toggleAlert} />{alertMsg ? <T accessibilityLiveRegion="polite">{alertMsg}</T> : null}</> : null}
-      <Button title={tr('Add to bag')} disabled={!canAdd} onPress={() => { if (store && o?.priceMinor != null) add(store, { set: d.set, name: d.name, theme: d.theme, imageKey: d.imageKey, priceMinor: o.priceMinor, currency: o.currency }); r.push('/bag'); }} />
+      <Button title={'Add to bag'} disabled={!canAdd} onPress={() => { if (store && o?.priceMinor != null) add(store, { set: d.set, name: d.name, theme: d.theme, imageKey: d.imageKey, priceMinor: o.priceMinor, currency: o.currency }); r.push('/bag'); }} />
     </ScrollView></Screen>;
 }
