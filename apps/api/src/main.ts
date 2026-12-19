@@ -3,12 +3,14 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { ErrorFilter } from './common/errors.js';
+import { loadConfig } from './config.js';
 
 export async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['error', 'warn'] });
   app.set('trust proxy', 1);
   app.useBodyParser('json', { limit: '100kb' });
   app.useGlobalFilters(new ErrorFilter());
+  app.enableCors({ origin: loadConfig().CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean), methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['content-type', 'authorization', 'idempotency-key'], maxAge: 600 });
   app.disable('x-powered-by');
   return app;
 }

@@ -5,6 +5,7 @@ const schema = z.object({
   DATABASE_URL: z.string().default('mysql://brick:brick@localhost:3306/brickstore'),
   PRICE_ADAPTER: z.enum(['fixture', 'db', 'pos']).default('db'),
   SMS_PROVIDER: z.enum(['fake', 'twilio']).default('fake'),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'), // comma-separated browser origins (staff web app). Mobile apps don't use CORS.
   PUSH_ADAPTER: z.enum(['log', 'expo']).default('log'),
   ALLOWED_COUNTRIES: z.string().default('LB'),
   PHONE_HMAC_PEPPER: z.string().default('dev-pepper-dev-pepper-dev-pepper-00'),
