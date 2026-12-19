@@ -36,7 +36,7 @@ export default function Join() {
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ backgroundColor: colors.well, borderRadius: 14, minHeight: 56, paddingHorizontal: 14, justifyContent: 'center' }}><T bold style={{ fontSize: 18 }}>+961</T></View>
         <TextInput accessibilityLabel="Mobile number" value={phone} onChangeText={(v) => { setPhone(v.replace(/[^\d\s+]/g, '')); setErr(null); }} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" maxLength={20} autoFocus returnKeyType="send" onSubmitEditing={go}
-          style={{ flex: 1, backgroundColor: colors.well, borderRadius: 14, minHeight: 56, paddingHorizontal: 16, fontSize: 20, fontFamily: fonts.bold, color: colors.ink, writingDirection: 'ltr' }} />
+          style={{ flex: 1, minWidth: 0, backgroundColor: colors.well, borderRadius: 14, minHeight: 56, paddingHorizontal: 16, fontSize: 20, fontFamily: fonts.bold, color: colors.ink, writingDirection: 'ltr' }} />
       </View>
       {err ? <Banner tone="warn" text={err} /> : null}
       <Button title={'Send code'} onPress={go} loading={busy} disabled={phone.replace(/\D/g, '').length < 7} />
