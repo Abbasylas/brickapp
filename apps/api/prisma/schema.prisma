@@ -1,0 +1,426 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ---- Catalog ---------------------------------------------------------------
+model Store {
+  id                   String  @id @db.Char(36)
+  slug                 String  @unique @db.VarChar(40)
+  name                 String  @db.VarChar(80)
+  timezone             String  @default("Asia/Beirut") @db.VarChar(40)
+  reservationsEnabled  Boolean @default(false)
+  huntEnabled          Boolean @default(false)
+  offers               BranchOffer[]
+  inventory            Inventory[]
+  reservations         Reservation[]
+  campaigns            Campaign[]
+  roles                StaffBranchRole[]
+  @@map("stores")
+}
+
+model Theme {
+  id   String @id @db.Char(36)
+  slug String @unique @db.VarChar(40)
+  name String @db.VarChar(60)
+  sets ProductSet[]
+  @@map("themes")
+}
+
+model ProductSet {
+  id          String   @id @db.Char(36)
+  setNumber   String   @unique @db.VarChar(12)
+  themeId     String   @db.Char(36)
+  theme       Theme    @relation(fields: [themeId], references: [id])
+  pieces      Int?
+  minAge      Int?
+  releasedAt  DateTime? @db.Date
+  imageKey    String?  @db.VarChar(80)
+  active      Boolean  @default(true)
+  texts       SetText[]
+  barcodes    Barcode[]
+  offers      BranchOffer[]
+  inventory   Inventory[]
+  wishes      Wish[]
+  alerts      Alert[]
+  builds      Build[]
+  lines       ReservationLine[]
+  clues       Clue[]
+  @@index([themeId])
+  @@map("sets")
+}
+
+model SetText {
+  setId          String @db.Char(36)
+  locale         String @db.VarChar(5)
+  name           String @db.VarChar(160)
+  description    String? @db.Text
+  highlightValue String? @db.VarChar(40)
+  highlightLabel String? @db.VarChar(40)
+  set            ProductSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  @@id([setId, locale])
+  @@fulltext([name])
+  @@map("set_text")
+}
+
+model Barcode {
+  gtin14    String   @id @db.Char(14)
+  setId     String   @db.Char(36)
+  source    String   @default("import") @db.VarChar(20)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  set       ProductSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  @@index([setId])
+  @@map("barcodes")
+}
+
+model BranchOffer {
+  storeId         String   @db.Char(36)
+  setId           String   @db.Char(36)
+  priceMinor      BigInt   @db.UnsignedBigInt
+  currency        String   @db.Char(3)
+  promoPriceMinor BigInt?  @db.UnsignedBigInt
+  promoFrom       DateTime? @db.DateTime(3)
+  promoTo         DateTime? @db.DateTime(3)
+  observedAt      DateTime @db.DateTime(3)
+  sourceVersion   Int      @default(1)
+  store           Store      @relation(fields: [storeId], references: [id])
+  set             ProductSet @relation(fields: [setId], references: [id])
+  @@id([storeId, setId])
+  @@index([setId])
+  @@map("branch_offers")
+}
+
+model Inventory {
+  storeId       String   @db.Char(36)
+  setId         String   @db.Char(36)
+  onHand        Int      @default(0)
+  reserved      Int      @default(0)
+  observedAt    DateTime @db.DateTime(3)
+  sourceVersion Int      @default(1)
+  store         Store      @relation(fields: [storeId], references: [id])
+  set           ProductSet @relation(fields: [setId], references: [id])
+  @@id([storeId, setId])
+  @@index([setId])
+  @@map("inventory")
+}
+
+// ---- Members & auth ----------------------------------------------------------
+model Member {
+  id                 String   @id @db.Char(36)
+  phoneLookup        String   @unique @db.Char(64)   // HMAC-SHA256(pepper, E.164)
+  phoneEnc           String   @db.VarChar(255)       // AES-256-GCM
+  phoneLast2         String   @db.Char(2)
+  displayName        String?  @db.VarChar(40)
+  locale             String   @default("en") @db.VarChar(5)
+  preferredStoreId   String?  @db.Char(36)
+  verifiedAt         DateTime @db.DateTime(3)
+  marketingConsentAt DateTime? @db.DateTime(3)
+  deletedAt          DateTime? @db.DateTime(3)
+  createdAt          DateTime @default(now()) @db.DateTime(3)
+  sessions           Session[]
+  wishes             Wish[]
+  alerts             Alert[]
+  builds             Build[]
+  reservations       Reservation[]
+  gameSessions       GameSession[]
+  xp                 XpLedger[]
+  badges             MemberBadge[]
+  pushTokens         PushToken[]
+  @@map("members")
+}
+
+model VerificationChallenge {
+  id          String   @id @db.Char(36)
+  phoneLookup String   @db.Char(64)
+  phoneEnc    String   @db.VarChar(255)
+  purpose     String   @db.VarChar(20)
+  deviceId    String   @db.VarChar(64)
+  providerRef String?  @db.VarChar(80)
+  attempts    Int      @default(0)
+  status      String   @default("pending") @db.VarChar(12)  // pending|approved|locked|expired
+  createdAt   DateTime @default(now()) @db.DateTime(3)
+  expiresAt   DateTime @db.DateTime(3)
+  consumedAt  DateTime? @db.DateTime(3)
+  @@index([phoneLookup, createdAt])
+  @@index([expiresAt])
+  @@map("verification_challenges")
+}
+
+model Session {
+  id            String   @id @db.Char(36)
+  memberId      String   @db.Char(36)
+  familyId      String   @db.Char(36)
+  refreshDigest String   @unique @db.Char(64)
+  deviceId      String   @db.VarChar(64)
+  expiresAt     DateTime @db.DateTime(3)
+  revokedAt     DateTime? @db.DateTime(3)
+  replacedBy    String?  @db.Char(36)
+  createdAt     DateTime @default(now()) @db.DateTime(3)
+  member        Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@index([memberId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model RateLimitCounter {
+  bucketKey   String   @db.VarChar(120)
+  windowStart DateTime @db.DateTime(0)
+  count       Int      @default(0)
+  @@id([bucketKey, windowStart])
+  @@map("rate_limit_counters")
+}
+
+model OtpSpendDaily {
+  day   DateTime @id @db.Date
+  sends Int      @default(0)
+  @@map("otp_spend_daily")
+}
+
+// ---- Member data -------------------------------------------------------------
+model Wish {
+  memberId  String   @db.Char(36)
+  setId     String   @db.Char(36)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  set       ProductSet @relation(fields: [setId], references: [id])
+  @@id([memberId, setId])
+  @@index([setId])
+  @@map("wishes")
+}
+
+model Alert {
+  id             String   @id @db.Char(36)
+  memberId       String   @db.Char(36)
+  storeId        String   @db.Char(36)
+  setId          String   @db.Char(36)
+  armed          Boolean  @default(true)
+  lastNotifiedAt DateTime? @db.DateTime(3)
+  unsubscribedAt DateTime? @db.DateTime(3)
+  member         Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  set            ProductSet @relation(fields: [setId], references: [id])
+  notifications  Notification[]
+  @@unique([memberId, storeId, setId])
+  @@index([storeId, setId, armed])
+  @@map("alerts")
+}
+
+model Build {
+  id          String   @id @db.Char(36)
+  memberId    String   @db.Char(36)
+  setId       String   @db.Char(36)
+  status      String   @default("building") @db.VarChar(12) // building|complete
+  currentBag  Int      @default(0)
+  totalBags   Int      @default(1)
+  completedAt DateTime? @db.DateTime(3)
+  createdAt   DateTime @default(now()) @db.DateTime(3)
+  member      Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  set         ProductSet @relation(fields: [setId], references: [id])
+  @@index([memberId, status])
+  @@map("builds")
+}
+
+// ---- Reservations --------------------------------------------------------------
+model Reservation {
+  id                String   @id @db.Char(36)
+  publicRef         String   @unique @db.VarChar(12)
+  memberId          String   @db.Char(36)
+  storeId           String   @db.Char(36)
+  status            String   @db.VarChar(12) // pending|ready|declined|cancelled|collected|expired
+  requestKey        String   @db.VarChar(64)
+  requestHash       String   @db.Char(64)
+  subtotalMinor     BigInt   @db.UnsignedBigInt
+  currency          String   @db.Char(3)
+  pickupCodeDigest  String?  @db.Char(64)
+  pickupCodeEnc     String?  @db.VarChar(255)
+  pendingExpiresAt  DateTime? @db.DateTime(3)
+  readyAt           DateTime? @db.DateTime(3)
+  expiresAt         DateTime? @db.DateTime(3)
+  createdAt         DateTime @default(now()) @db.DateTime(3)
+  member            Member   @relation(fields: [memberId], references: [id])
+  store             Store    @relation(fields: [storeId], references: [id])
+  lines             ReservationLine[]
+  events            ReservationEvent[]
+  @@unique([memberId, requestKey])
+  @@index([status, expiresAt])
+  @@index([status, pendingExpiresAt])
+  @@index([storeId, status, createdAt])
+  @@index([memberId, createdAt])
+  @@map("reservations")
+}
+
+model ReservationLine {
+  reservationId  String @db.Char(36)
+  setId          String @db.Char(36)
+  quantity       Int
+  unitPriceMinor BigInt @db.UnsignedBigInt
+  currency       String @db.Char(3)
+  offerVersion   Int
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  set            ProductSet  @relation(fields: [setId], references: [id])
+  @@id([reservationId, setId])
+  @@map("reservation_lines")
+}
+
+model ReservationEvent {
+  id            String   @id @db.Char(36)
+  reservationId String   @db.Char(36)
+  fromStatus    String?  @db.VarChar(12)
+  toStatus      String   @db.VarChar(12)
+  actorType     String   @db.VarChar(10) // member|staff|system
+  actorId       String?  @db.Char(36)
+  createdAt     DateTime @default(now()) @db.DateTime(3)
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  @@unique([reservationId, toStatus])
+  @@map("reservation_events")
+}
+
+// ---- Games ---------------------------------------------------------------------
+model Campaign {
+  id       String   @id @db.Char(36)
+  storeId  String   @db.Char(36)
+  startsOn DateTime @db.Date
+  endsOn   DateTime @db.Date
+  status   String   @default("active") @db.VarChar(10)
+  store    Store    @relation(fields: [storeId], references: [id])
+  clues    Clue[]
+  @@index([storeId, startsOn, endsOn])
+  @@map("campaigns")
+}
+
+model Clue {
+  id          String  @id @db.Char(36)
+  campaignId  String  @db.Char(36)
+  sequence    Int
+  targetSetId String  @db.Char(36)
+  text        String  @db.VarChar(300)
+  hint        String? @db.VarChar(200)
+  active      Boolean @default(true)
+  campaign    Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  target      ProductSet @relation(fields: [targetSetId], references: [id])
+  @@unique([campaignId, sequence])
+  @@map("clues")
+}
+
+model GameSession {
+  id         String   @id @db.Char(36)
+  memberId   String   @db.Char(36)
+  game       String   @db.VarChar(10) // match|hunt
+  dayKey     DateTime @db.Date
+  campaignId String?  @db.Char(36)
+  storeId    String?  @db.Char(36)
+  layoutJson Json
+  stateJson  Json
+  lastSeq    Int      @default(0)
+  status     String   @default("active") @db.VarChar(10)
+  createdAt  DateTime @default(now()) @db.DateTime(3)
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  events     GameEvent[]
+  @@index([memberId, game, dayKey])
+  @@map("game_sessions")
+}
+
+model GameEvent {
+  sessionId   String   @db.Char(36)
+  seq         Int
+  payloadJson Json
+  createdAt   DateTime @default(now()) @db.DateTime(3)
+  session     GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  @@id([sessionId, seq])
+  @@map("game_events")
+}
+
+model XpLedger {
+  id        String   @id @db.Char(36)
+  memberId  String   @db.Char(36)
+  awardKey  String   @db.VarChar(80)
+  amount    Int
+  sessionId String?  @db.Char(36)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@unique([memberId, awardKey])
+  @@map("xp_ledger")
+}
+
+model MemberBadge {
+  memberId  String   @db.Char(36)
+  badgeKey  String   @db.VarChar(40)
+  awardedAt DateTime @default(now()) @db.DateTime(3)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@id([memberId, badgeKey])
+  @@map("member_badges")
+}
+
+// ---- Staff ---------------------------------------------------------------------
+model StaffUser {
+  id            String  @id @db.Char(36)
+  email         String  @unique @db.VarChar(160)
+  passwordHash  String  @db.VarChar(255)
+  totpSecretEnc String? @db.VarChar(255)
+  active        Boolean @default(true)
+  roles         StaffBranchRole[]
+  @@map("staff_users")
+}
+
+model StaffBranchRole {
+  staffId String @db.Char(36)
+  storeId String @db.Char(36)
+  role    String @db.VarChar(12) // staff|manager
+  staff   StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  store   Store     @relation(fields: [storeId], references: [id])
+  @@id([staffId, storeId])
+  @@map("staff_branch_roles")
+}
+
+// ---- Notifications, imports, jobs ------------------------------------------------
+model RestockEvent {
+  id        String   @id @db.Char(36)
+  storeId   String   @db.Char(36)
+  setId     String   @db.Char(36)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  notifications Notification[]
+  @@index([storeId, setId])
+  @@map("restock_events")
+}
+
+model Notification {
+  id             String   @id @db.Char(36)
+  alertId        String   @db.Char(36)
+  restockEventId String   @db.Char(36)
+  sentAt         DateTime? @db.DateTime(3)
+  alert          Alert        @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  restockEvent   RestockEvent @relation(fields: [restockEventId], references: [id], onDelete: Cascade)
+  @@unique([alertId, restockEventId])
+  @@map("notifications")
+}
+
+model PushToken {
+  token    String   @id @db.VarChar(200)
+  memberId String   @db.Char(36)
+  platform String   @db.VarChar(8)
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@index([memberId])
+  @@map("push_tokens")
+}
+
+model CatalogImport {
+  fileDigest String   @id @db.Char(64)
+  rows       Int
+  importedAt DateTime @default(now()) @db.DateTime(3)
+  @@map("catalog_imports")
+}
+
+model Job {
+  id        String   @id @db.Char(36)
+  kind      String   @db.VarChar(30)
+  payload   Json?
+  runAt     DateTime @db.DateTime(3)
+  lockedAt  DateTime? @db.DateTime(3)
+  doneAt    DateTime? @db.DateTime(3)
+  @@index([runAt, lockedAt])
+  @@map("jobs")
+}
