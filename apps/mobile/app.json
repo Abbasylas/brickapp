@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Brick Store",
+    "slug": "brick-store-lebanon",
+    "version": "0.1.0",
+    "scheme": "brickstore",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.example.brickstore", "infoPlist": { "NSCameraUsageDescription": "The camera scans a box barcode to show this store's price and stock. Images never leave your phone." } },
+    "android": { "package": "com.example.brickstore", "permissions": ["CAMERA"] },
+    "plugins": ["expo-router", ["expo-camera", { "cameraPermission": "The camera scans a box barcode to show this store's price and stock. Images never leave your phone." }], "expo-font", "expo-secure-store"],
+    "experiments": { "typedRoutes": false },
+    "extra": { "apiUrl": null }
+  }
+}
