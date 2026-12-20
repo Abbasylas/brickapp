@@ -1,4 +1,16 @@
-# Brick Store Lebanon
+# Brick Store Lebanon (mobile app)
+
+A full stack mobile app for a LEGO® shop with branches across Lebanon. Shoppers scan a set's barcode in the store to see its price and stock at each branch, reserve it for pickup, keep a wishlist and play an in-store clue hunt and a daily memory game. Staff confirm pickups from a web console.
+
+**Stack:** Expo + React Native (iOS and Android) · TypeScript · NestJS API and worker · Prisma + MySQL 8 · Zod shared contracts · Vite staff console · pnpm monorepo · Vitest
+
+<p align="center">
+  <img src="design/screens/01-home.png" alt="Home screen design" width="200">
+  <img src="design/screens/05-camera.png" alt="Barcode scan design" width="200">
+  <img src="design/screens/03-product.png" alt="Product screen design" width="200">
+  <img src="design/screens/11-reservation.png" alt="Reservation design" width="200">
+</p>
+<p align="center"><sub>Screens from the design spec in <code>design/</code>.</sub></p>
 
 One Expo / React Native codebase for **iOS and Android**, a NestJS API + worker, a staff web app, and MySQL 8.
 Design spec: `design/` (see `design/screens/*.png`, `design/gallery.html`).
@@ -43,3 +55,8 @@ Nothing here migrates a real database, sends real SMS or deploys.
 ## Safety rules
 Identifiers are strings; money is integer minor units + currency; unknown price is never 0. No phone numbers, OTPs, pickup codes or tokens in logs.
 The API refuses to boot in production with `SMS_PROVIDER=fake` or `PRICE_ADAPTER=fixture`. See `AGENTS.md`.
+
+## Author
+Abbas Al Shab · abbasalshab.contact@gmail.com
+
+LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this project.
