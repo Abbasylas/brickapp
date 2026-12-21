@@ -26,6 +26,7 @@ export default function Me() {
     <Row label="Store" value={STORE_NAMES[store ?? ''] ?? 'Choose'} onPress={() => r.push('/stores')} />
     <Row label="Privacy policy" onPress={() => r.push('/privacy')} />
     <Row label="Price match" onPress={() => r.push('/price-match')} />
+    <Row label="About this demo" onPress={() => r.push('/about-demo')} />
   </ScrollView></Screen>;
   return <Screen><ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
     <H2>{member.displayName ? `Hi, ${member.displayName}` : 'Hi, builder'}</H2>
@@ -36,6 +37,7 @@ export default function Me() {
     <Row label="Store" value={STORE_NAMES[store ?? ''] ?? 'Choose'} onPress={() => r.push('/stores')} />
     <Row label="Privacy policy" onPress={() => r.push('/privacy')} />
     <Row label="Price match" onPress={() => r.push('/price-match')} />
+    <Row label="About this demo" onPress={() => r.push('/about-demo')} />
     <T bold>Display name (optional)</T>
     <TextInput accessibilityLabel="Display name" value={name} onChangeText={setName} onEndEditing={() => save({ displayName: name.trim() || null })} maxLength={40} style={{ backgroundColor: colors.well, borderRadius: 14, minHeight: 52, paddingHorizontal: 16, fontSize: 16, fontFamily: fonts.body, color: colors.ink }} />
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><View style={{ flex: 1 }}><T bold>Offers and news</T><Muted>Off unless you turn it on. Pickup updates are always sent.</Muted></View>

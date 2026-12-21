@@ -4,7 +4,7 @@ export type Doc = { bullets?: boolean; title: string; note?: string; intro?: str
 /** Written from what the app and API actually do. Draft: needs the store's legal review before launch. */
 export const PRIVACY: Doc = {
   title: 'Privacy policy',
-  note: 'Draft for review by the store and its lawyers (including Lebanese Law 81/2018) before the app is released.',
+  note: 'Demo draft. A real release would need review by the store and its lawyers (including Lebanese Law 81/2018). This app is an unofficial demo and not a live store app.',
   intro: 'Brick Store works without an account. This page says what is kept, where, and how to remove it.',
   sections: [
     { heading: 'Without an account', body: [
@@ -30,10 +30,11 @@ export const PRIVACY: Doc = {
   ],
 };
 
-/** Transcribed from the in-store "Found it for less?" sign. */
+/** Transcribed from the in-store "Found it for less?" sign. Sample text for the demo: needs the store's permission before any release. */
 export const PRICE_MATCH: Doc = {
   bullets: true,
   title: 'Price match',
+  note: 'Sample text for this unofficial demo, based on a store sign. It is not an offer, and the store has not approved it here.',
   intro: 'Found the exact same item at a lower regular price at another toy retailer in Lebanon? We may match the price for you.',
   sections: [
     { heading: 'To qualify', body: [
@@ -48,4 +49,24 @@ export const PRICE_MATCH: Doc = {
       'Price Match is subject to Store Manager approval.' ] },
   ],
   closing: 'Show us the price and ask our team at the cashier for assistance.',
+};
+
+/** Shown in the app (My Brick Club > About this demo). Plain wording so nobody mistakes the demo for the real store's app. */
+export const ABOUT_DEMO: Doc = {
+  title: 'About this demo',
+  note: 'This is an unofficial demo app. It is not published or endorsed by the LEGO Group, and it is not a live store app.',
+  intro: 'Brick Store is a portfolio project that shows how a barcode scan, a pickup reservation and a few in-store games could work for a toy shop in Lebanon.',
+  sections: [
+    { heading: 'Sample data only', body: [
+      'Prices, stock, reservations, rewards and pickup codes are demo data. Nothing here is a real offer, a real reservation or a real sale, and no payment is taken.',
+      'Do not rely on anything in this app when you shop. Check prices and stock with the store.' ] },
+    { heading: 'Brands', body: [
+      'LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project. Set names and numbers are used only to say which product a screen is about.',
+      'Toys"R"Us and other names belong to their owners. The Brick Store name, wordmark and Brick Club are proposals for this demo, not official brand assets.',
+      'Illustrations in the app are generated sample art, not LEGO product photos.' ] },
+    { heading: 'Your data', body: [
+      'In the demo, the phone number and code screens use a fake code. Do not enter a real number you are not willing to share. The privacy page describes what the app is designed to keep.' ] },
+    { heading: 'Before any real release', body: [
+      'A real launch would need the store\'s written approval, approved product photos and price feeds, a legal review of the privacy and price-match text, and agreement with the LEGO Group on brand use.' ] },
+  ],
 };

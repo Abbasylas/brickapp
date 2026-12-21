@@ -16,6 +16,10 @@ One Expo / React Native codebase for **iOS and Android**, a NestJS API + worker,
 Design spec: `design/` (see `design/screens/*.png`, `design/gallery.html`).
 Prices, stock, holds, rewards and illustrations are **demo data** until the store approves real feeds.
 
+## Legal and brand notice
+This is an **unofficial demo and portfolio project**. It is not a live store app and is not published, sponsored, authorized or endorsed by the LEGO Group. LEGO® is a trademark of the LEGO Group. Toys"R"Us and any other names belong to their owners. Set names and numbers are used only to identify products. The Brick Store wordmark and Brick Club are proposals, not official brand assets, and the illustrations are generated sample art, not LEGO product photos. The price-match and privacy texts are drafts (the price-match text is based on an in-store sign) and are not offers.
+All prices, stock, reservations and rewards are fake. Do not use this app to make real shopping decisions. Any real release would need the store's written approval, approved photos and feeds, a legal review (including Lebanese Law 81/2018 on personal data) and agreement with the LEGO Group on brand use. This notice is project documentation, not legal advice.
+
 ```
 apps/mobile   Expo Router app (SDK 58)     packages/contracts  zod DTOs, GTIN/money/games engine, demo fixtures
 apps/api      NestJS 12 + Prisma 7 + MySQL packages/tokens     design tokens
